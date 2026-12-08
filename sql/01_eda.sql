@@ -69,6 +69,20 @@ where beslut = 'Beviljad'
 group by län
 order by antal_beviljade desc
 limit 5;
+
 --h) Andel distans och andel bundna utbildningar inom respektive utbildningsområde
+SELECT
+    utbildningsomrade,
+    COUNT(*) AS totalt,
+    ROUND(COUNT(*) FILTER (WHERE studieform ILIKE 'distans') * 100.0 / COUNT(*), 1) AS andel_distans,
+    ROUND(COUNT(*) FILTER (WHERE studieform ILIKE 'bunden')  * 100.0 / COUNT(*), 1) AS andel_bunden
+FROM ansokningar
+GROUP BY utbildningsomrade
+ORDER BY totalt DESC;
+
 
 --i) Antal utbildningar som innehåller ordet AI
+select
+    count(*) as antal_AI_utbildningar
+from ansökningar
+where regexp_matches(utbildningsnamn, '\bAI\b');

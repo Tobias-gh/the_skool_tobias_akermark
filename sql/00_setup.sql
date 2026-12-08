@@ -4,7 +4,7 @@ LOAD excel;
 
 CREATE OR REPLACE TABLE ansökningar AS
 SELECT
-    -- text: trim() removes stray spaces (130 cells have them)
+    -- varchars
     trim("Diarienummer")                             AS diarienummer,
     trim("Utbildningsområde")                        AS utbildningsområde,
     trim("Utbildningsnamn")                          AS utbildningsnamn,
@@ -26,6 +26,7 @@ SELECT
     "Beviljade utbildningsomgångar"::INTEGER         AS beviljade_omgångar,
     "Sökta platser totalt"::INTEGER                  AS sökta_platser,
     "Beviljade platser totalt"::INTEGER              AS beviljade_platser
+
 FROM read_xlsx(
     'data/resultat-ansokningsomgang-2025.xlsx',
     sheet         = 'Tabell 3',

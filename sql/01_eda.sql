@@ -1,88 +1,82 @@
---a) Antal ansökningar per utbildningsområde, sorterat på flest ansökningar
-select
+-- a) Antal ansökningar per utbildningsområde, flest först.
+SELECT
     utbildningsområde,
     COUNT(*) AS antal_ansökningar
-from ansökningar
-group by utbildningsområde
-order by antal_ansökningar 
-desc;
+FROM ansökningar
+GROUP BY utbildningsområde
+ORDER BY antal_ansökningar DESC, utbildningsområde;
 
---b) Antal BEVILJADE ansökningar per utbildningsområde
-select 
+-- b) Antal beviljade ansökningar per utbildningsområde.
+SELECT
     utbildningsområde,
-    COUNT(*) as antal_beviljade
-from ansökningar
-where beslut = 'Beviljad'
-group by utbildningsområde
-order by antal_beviljade 
-desc;
+    COUNT(*) AS antal_beviljade
+FROM ansökningar
+WHERE beslut = 'Beviljad'
+GROUP BY utbildningsområde
+ORDER BY antal_beviljade DESC, utbildningsområde;
 
---c) Antal AVSLAGNA ansökningar per utbildningsområde
-select
+-- c) Antal avslagna ansökningar per utbildningsområde.
+SELECT
     utbildningsområde,
-    COUNT(*) as antal_avslag
-from ansökningar
-where beslut = 'Avslag'
-group by utbildningsområde
-order by antal_avslag
-desc;
+    COUNT(*) AS antal_avslag
+FROM ansökningar
+WHERE beslut = 'Avslag'
+GROUP BY utbildningsområde
+ORDER BY antal_avslag DESC, utbildningsområde;
 
---d) Antal BEVILJADE ansökningar per utbildningsnamn inom Data/IT
-
-select
+-- d) Antal beviljade ansökningar per utbildningsnamn inom Data/IT.
+SELECT
     utbildningsnamn,
-    count(*) as antal_beviljade
-from ansökningar
-where beslut = 'Beviljad'
-    and utbildningsområde = 'Data/IT'
-group by utbildningsnamn
-order by antal_beviljade desc, utbildningsnamn;
+    COUNT(*) AS antal_beviljade
+FROM ansökningar
+WHERE utbildningsområde = 'Data/IT' AND beslut = 'Beviljad'
+GROUP BY utbildningsnamn
+ORDER BY antal_beviljade DESC, utbildningsnamn;
 
---e) Antal AVSLAGNA ansökningar per utbildningsnamn inom Data/IT
-select
+-- e) Antal avslagna ansökningar per utbildningsnamn inom Data/IT.
+SELECT
     utbildningsnamn,
-    count(*) as antal_avslag
-from ansökningar
-where beslut = 'Avslag'
-    and utbildningsområde = 'Data/IT'
-group by utbildningsnamn
-order by antal_avslag desc, utbildningsnamn;
+    COUNT(*) AS antal_avslag
+FROM ansökningar
+WHERE utbildningsområde = 'Data/IT' AND beslut = 'Avslag'
+GROUP BY utbildningsnamn
+ORDER BY antal_avslag DESC, utbildningsnamn;
 
---f) Antal BEVILJADE ansökningar per utbildningsanordnare administrativ enhet & utbildningsnamn, inom Data/IT
-select
+-- f) Beviljade ansökningar per administrativ enhet och utbildning inom Data/IT.
+SELECT
     anordnare,
     utbildningsnamn,
-    count(*) as antal_beviljade
-from ansökningar
-where beslut = 'Beviljad'
-    and utbildningsområde = 'Data/IT'
-group by anordnare, utbildningsnamn
-order by antal_beviljade desc, anordnare, utbildningsnamn;
+    COUNT(*) AS antal_beviljade
+FROM ansökningar
+WHERE utbildningsområde = 'Data/IT' AND beslut = 'Beviljad'
+GROUP BY anordnare, utbildningsnamn
+ORDER BY antal_beviljade DESC, anordnare, utbildningsnamn;
 
---g) Topp 5 län efter antal beviljade ansökningar
-select
-    län,
-    count(*) as antal_beviljade
-from ansökningar
-where beslut = 'Beviljad'
-    and län not ILIKE 'flera kommuner'
-group by län
-order by antal_beviljade desc
-limit 5;
-
---h) Andel distans och andel bundna utbildningar inom respektive utbildningsområde
+-- g) De fem län som har flest beviljade ansökningar i Tabell 3.
+-- Ansökningar markerade med 'Flera kommuner' saknar ett angivet län här.
 SELECT
-    utbildningsomrade,
+    län,
+    COUNT(*) AS antal_beviljade
+FROM ansökningar
+WHERE beslut = 'Beviljad' AND län <> 'Flera kommuner'
+GROUP BY län
+ORDER BY antal_beviljade DESC, län
+LIMIT 5;
+
+-- h) Andel distans och bunden studieform i procent per utbildningsområde.
+SELECT
+    utbildningsområde,
     COUNT(*) AS totalt,
-    ROUND(COUNT(*) FILTER (WHERE studieform ILIKE 'distans') * 100.0 / COUNT(*), 1) AS andel_distans,
-    ROUND(COUNT(*) FILTER (WHERE studieform ILIKE 'bunden')  * 100.0 / COUNT(*), 1) AS andel_bunden
-FROM ansokningar
-GROUP BY utbildningsomrade
-ORDER BY totalt DESC;
+    ROUND(100.0 * COUNTIF(studieform = 'Distans') / totalt, 1) AS andel_distans,
+    ROUND(100.0 * COUNTIF(studieform = 'Bunden') / totalt, 1) AS andel_bunden
+FROM ansökningar
+GROUP BY utbildningsområde
+ORDER BY totalt DESC, utbildningsområde;
 
+-- i) Antal utbildningar som innehåller ordet AI
+SELECT
+    COUNT(*) AS antal_ansökningar,
+    COUNT(DISTINCT utbildningsnamn) AS antal_unika_namn
+FROM ansökningar
+WHERE regexp_matches(utbildningsnamn, '\bAI\b', 'i');
 
---i) Antal utbildningar som innehåller ordet AI
-select
-    count(*) as antal_AI_utbildningar
-from ansökningar
-where regexp_matches(utbildningsnamn, '\bAI\b');
